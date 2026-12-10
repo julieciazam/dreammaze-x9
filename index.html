@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#241a4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>🐾 Sol &amp; Luna's Dream Maze</title>
+<style>
+/* ============================================================
+   SOL & LUNA'S DREAM MAZE — styles
+   Palette: twilight purple night, gold hedges, sun-gold (Sol),
+            moon-lavender (Luna), warm cream cards
+   ============================================================ */
+:root{
+  --night-1:#171034;
+  --night-2:#241a4a;
+  --night-3:#3b2a68;
+  --gold:#d4af37;
+  --sun:#f5b942;
+  --moon:#b9a7e0;
+  --bow:#f48fb1;
+  --cream:#fff8ec;
+  --ink:#3a2c5a;
+}
+*{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body{ height:100%; overflow:hidden; }
+body{
+  font-family:"Segoe UI Rounded","Baloo 2","Comic Sans MS","Hiragino Maru Gothic ProN",
+              "Quicksand",ui-rounded,system-ui,sans-serif;
+  background:linear-gradient(180deg,var(--night-1) 0%,var(--night-2) 55%,var(--night-3) 100%);
+  color:var(--cream);
+  user-select:none; -webkit-user-select:none;
+  touch-action:manipulation;
+  overscroll-behavior:none;
+}
+
+/* ---------- Twinkling stars backdrop ---------- */
+#stars{ position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.star{
+  position:absolute; border-radius:50%;
+  background:#fff;
+  animation:twinkle ease-in-out infinite;
+}
+@keyframes twinkle{
+  0%,100%{ opacity:.9; transform:scale(1); }
+  50%    { opacity:.15; transform:scale(.6); }
+}
+
+/* ---------- Screens ---------- */
+.screen{
+  position:fixed; inset:0; z-index:2;
+  display:flex; flex-direction:column;
+  opacity:0; pointer-events:none;
+  transform:scale(.98);
+  transition:opacity .5s ease, transform .5s ease;
+}
+.screen.active{ opacity:1; pointer-events:auto; transform:scale(1); }
+
+/* ---------- Intro / Final cards ---------- */
+#intro,#final{
+  align-items:center; justify-content:center; text-align:center;
+  padding:24px; gap:12px; overflow-y:auto;
+}
+.card{
+  background:rgba(255,248,236,.96);
+  color:var(--ink);
+  border:3px solid var(--gold);
+  border-radius:26px;
+  padding:clamp(20px,5vw,36px) clamp(18px,6vw,42px);
+  box-shadow:0 12px 40px rgba(0,0,0,.45), inset 0 0 0 6px rgba(212,175,55,.14);
+  max-width:440px; width:100%;
+  animation:pop-in .7s cubic-bezier(.2,1.4,.4,1) both;
+}
+@keyframes pop-in{ from{ transform:scale(.6); opacity:0; } to{ transform:scale(1); opacity:1; } }
+.title-dogs{ font-size:clamp(34px,11vw,52px); letter-spacing:8px; animation:wiggle 3s ease-in-out infinite; }
+@keyframes wiggle{ 0%,100%{transform:rotate(-3deg);} 50%{transform:rotate(3deg);} }
+h1{
+  color:#5a3fa8; font-size:clamp(21px,6vw,29px); line-height:1.25; margin:8px 0 4px;
+}
+.tagline{ color:#8a6cd4; font-weight:700; font-size:clamp(14px,4.5vw,17px); margin-bottom:12px; }
+.story{ font-size:clamp(13.5px,4.2vw,16px); line-height:1.65; color:#6b5a4a; margin-bottom:16px; }
+.story b.sol{ color:#c98a1b; } .story b.luna{ color:#7e5fc9; }
+.controls-note{
+  font-size:clamp(12px,3.8vw,14px); color:#8a7a6a;
+  background:rgba(212,175,55,.12); border:1.5px dashed rgba(212,175,55,.5);
+  border-radius:14px; padding:9px 12px; margin-bottom:18px; line-height:1.5;
+}
+
+/* ---------- Buttons ---------- */
+.btn{
+  font-family:inherit; font-weight:800;
+  font-size:clamp(16px,5vw,20px);
+  color:#fff; background:linear-gradient(180deg,#8e6fd8,#5a3fa8);
+  border:none; border-radius:999px;
+  padding:14px 30px; min-height:52px; min-width:190px;
+  cursor:pointer;
+  box-shadow:0 5px 0 #3d2a75, 0 10px 18px rgba(0,0,0,.3);
+  transition:transform .12s ease, box-shadow .12s ease;
+}
+.btn:active{ transform:translateY(4px); box-shadow:0 1px 0 #3d2a75, 0 4px 8px rgba(0,0,0,.3); }
+.btn.gold{ background:linear-gradient(180deg,#ffd76a,#e0a514); color:#5c3d00; box-shadow:0 5px 0 #9c7508,0 10px 18px rgba(0,0,0,.3); }
+.btn.gold:active{ box-shadow:0 1px 0 #9c7508, 0 4px 8px rgba(0,0,0,.3); }
+
+/* ---------- Game screen layout ---------- */
+#game{ padding:8px; gap:6px; }
+#hud{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  flex-wrap:wrap; padding:4px 6px; z-index:4;
+}
+.pill{
+  background:rgba(255,248,236,.12);
+  border:2px solid rgba(212,175,55,.6);
+  border-radius:999px;
+  padding:6px 14px;
+  font-weight:800; font-size:clamp(13px,4vw,16px);
+  color:var(--cream);
+  white-space:nowrap;
+}
+.pill.hearts{ border-color:rgba(244,143,177,.7); }
+#muteBtn{
+  font-family:inherit; font-size:17px; line-height:1;
+  background:rgba(255,248,236,.12);
+  border:2px solid rgba(212,175,55,.6);
+  color:var(--cream);
+  border-radius:999px; width:40px; height:36px; cursor:pointer;
+}
+
+#mazeWrap{
+  position:relative; flex:1; min-height:0;
+  display:flex; align-items:center; justify-content:center;
+  touch-action:none;
+}
+#maze{ display:block; border-radius:18px; }
+
+#glow{
+  position:absolute; inset:0; pointer-events:none; opacity:0;
+  background:radial-gradient(circle at 50% 50%, rgba(255,220,130,.35) 0%, rgba(255,220,130,0) 62%);
+  transition:opacity 1s ease;
+}
+#glow.on{ opacity:1; }
+
+#toast{
+  position:absolute; top:10px; left:50%; transform:translateX(-50%) translateY(-8px);
+  background:rgba(23,16,52,.92); border:2px solid var(--gold);
+  color:var(--cream); font-weight:800;
+  font-size:clamp(13px,4.2vw,16px);
+  padding:8px 18px; border-radius:999px;
+  opacity:0; pointer-events:none; white-space:nowrap;
+  transition:opacity .4s ease, transform .4s ease;
+  z-index:5;
+}
+#toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* ---------- D-pad ---------- */
+#dpad{
+  display:grid; grid-template-columns:repeat(3,52px); grid-template-rows:repeat(2,52px);
+  gap:6px; justify-content:center; align-content:center;
+  padding:4px 0 8px; z-index:4;
+  touch-action:none;
+}
+.dk{
+  font-family:inherit; font-size:20px; color:var(--cream);
+  background:rgba(255,248,236,.1);
+  border:2px solid rgba(212,175,55,.55);
+  border-radius:14px; cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+  transition:background .1s ease, transform .1s ease;
+}
+.dk:active,.dk.held{ background:rgba(212,175,55,.4); transform:scale(.94); }
+.dk.up{ grid-column:2; grid-row:1; }
+.dk.left{ grid-column:1; grid-row:2; }
+.dk.down{ grid-column:2; grid-row:2; }
+.dk.right{ grid-column:3; grid-row:2; }
+#swipeHint{
+  text-align:center; font-size:12px; color:rgba(255,248,236,.55);
+  padding-bottom:6px;
+}
+
+/* ---------- Reunion overlay card ---------- */
+#reunion{
+  align-items:center; justify-content:center; text-align:center;
+  padding:24px; z-index:6;
+}
+#reunion .card{ max-width:400px; }
+#reunionDogs{ font-size:clamp(40px,13vw,60px); letter-spacing:4px; animation:wiggle 1.6s ease-in-out infinite; }
+#reunionTitle{ color:#5a3fa8; font-size:clamp(19px,5.5vw,25px); margin:8px 0 6px; }
+#reunionText{ color:#6b5a4a; font-size:clamp(13.5px,4.2vw,16px); line-height:1.6; margin-bottom:16px; }
+
+/* ---------- Final screen ---------- */
+#finalCanvas{ width:min(300px,80vw); height:170px; }
+#finalStats{
+  display:flex; gap:10px; justify-content:center; margin-bottom:14px; flex-wrap:wrap;
+}
+.stat{
+  background:rgba(212,175,55,.14); border:1.5px solid rgba(212,175,55,.5);
+  border-radius:14px; padding:7px 14px;
+  font-weight:800; font-size:14px; color:#7a5c10;
+}
+.dedication{
+  margin-top:14px; font-size:clamp(12px,3.8vw,14px); color:#9a8a7a; font-style:italic;
+}
+</style>
+</head>
+<body>
+
+<div id="stars"></div>
+
+<!-- ================= INTRO ================= -->
+<div class="screen active" id="intro">
+  <div class="card">
+    <div class="title-dogs">☀️ 🐾 🌙</div>
+    <h1>Sol &amp; Luna's<br>Dream Maze</h1>
+    <div class="tagline">Every maze ends with them meeting 💛</div>
+    <p class="story">
+      In the Dream Meadow, <b class="sol">☀️ Sol</b> and <b class="luna">🌙 Luna</b>
+      chase each other through the stars every night.<br><br>
+      But tonight a magic maze woke up and swept them to
+      <b>opposite sides</b>! Guide Sol through the twisting paths,
+      gather 💛 hearts along the way, and bring the two best
+      friends back together.
+    </p>
+    <div class="controls-note">
+      🎮 <b>Swipe</b> on the maze, use the <b>D-pad</b>,<br>
+      or press <b>arrow keys / WASD</b>
+    </div>
+    <button class="btn gold" id="startBtn">Start the Adventure 🐾</button>
+  </div>
+</div>
+
+<!-- ================= GAME ================= -->
+<div class="screen" id="game">
+  <div id="hud">
+    <div class="pill" id="levelPill">🌀 Maze 1 / 3</div>
+    <div class="pill hearts" id="heartPill">💛 0 / 4</div>
+    <div class="pill" id="stepPill">🐾 0</div>
+    <button id="muteBtn" title="Sound on/off">🔊</button>
+  </div>
+  <div id="mazeWrap">
+    <canvas id="maze"></canvas>
+    <div id="glow"></div>
+    <div id="toast"></div>
+  </div>
+  <div id="dpad">
+    <button class="dk up"    data-dir="up">▲</button>
+    <button class="dk left"  data-dir="left">◀</button>
+    <button class="dk down"  data-dir="down">▼</button>
+    <button class="dk right" data-dir="right">▶</button>
+  </div>
+  <div id="swipeHint">swipe the maze or tap the arrows — Luna is waiting at the glow ✨</div>
+</div>
+
+<!-- ================= REUNION OVERLAY ================= -->
+<div class="screen" id="reunion">
+  <div class="card">
+    <div id="reunionDogs">☀️ 🐶 💛 🐶 🌙</div>
+    <h2 id="reunionTitle">Sol found Luna!</h2>
+    <p id="reunionText"></p>
+    <button class="btn gold" id="nextBtn">Next Maze ➜</button>
+  </div>
+</div>
+
+<!-- ================= FINAL ================= -->
+<div class="screen" id="final">
+  <div class="card">
+    <canvas id="finalCanvas"></canvas>
+    <h1 style="margin-top:6px">Together Again! 💛</h1>
+    <p class="story" style="margin-top:8px">
+      ☀️ <b class="sol">Sol</b> and 🌙 <b class="luna">Luna</b> found their way
+      back to each other through every twist and turn — because no maze is
+      ever longer than the love between two best friends. 🐾
+    </p>
+    <div id="finalStats">
+      <div class="stat" id="statHearts">💛 0 hearts</div>
+      <div class="stat" id="statSteps">🐾 0 steps</div>
+    </div>
+    <button class="btn" id="againBtn">Play Again 🔁</button>
+    <div class="dedication">Dedicated with love to Sol &amp; Luna — may they always find their way home. 💛</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ============================================================
+   SOL & LUNA'S DREAM MAZE — game logic
+   Guide Sol from one corner of a dream maze to Luna waiting
+   in the opposite corner. 3 mazes, hearts to collect, and a
+   reunion at the end of every maze.
+   ============================================================ */
+
+const $ = (id) => document.getElementById(id);
+
+/* ---------- Level definitions ---------- */
+const LEVELS = [
+  { cols: 9,  rows: 9,  hearts: 4, name: "Maze 1", toast: "🌀 Maze 1 — follow your nose, Sol! ☀️" },
+  { cols: 13, rows: 11, hearts: 6, name: "Maze 2", toast: "🌀 Maze 2 — the paths grow twistier! ✨" },
+  { cols: 17, rows: 13, hearts: 8, name: "Maze 3", toast: "🌀 Maze 3 — Luna is waiting just for you! 🌙" },
+];
+
+const REUNION_TEXT = [
+  "The first maze couldn't keep them apart!<br>Sol and Luna tumble together under the stars. 💛",
+  "Two mazes down!<br>☀️ Sol and 🌙 Luna nuzzle happily — best friends again. 💛",
+  "One last maze… and Sol made it!<br>Luna runs into Sol's arms. The Dream Meadow glows. 💛",
+];
+
+/* ---------- State ---------- */
+const G = {
+  level: 0,
+  cols: 0, rows: 0,
+  cells: [],                 // { w:[top,right,bottom,left], v:bool }
+  starsOnFloor: [],          // decorative floor sparkles {x,y,r,ph}
+  hearts: [],                // {x,y,taken,ph}
+  visited: new Set(),        // "x,y"
+  sx: 0, sy: 0,              // Sol's cell
+  px: 0, py: 0,              // Sol's pixel pos in cell units (float)
+  anim: null,                // {fx,fy,tx,ty,t0,dur}
+  held: null,                // held direction {dx,dy}
+  steps: 0,
+  collected: 0,
+  totalHearts: 0, totalSteps: 0,
+  phase: "intro",            // intro | play | reunion | final
+  reunionT0: 0,
+  particles: [],             // {x,y,vx,vy,life,maxLife,kind,ph}
+  sparkleNext: 0,
+  heartNext: 0,
+};
+
+const DIRS = { up:{dx:0,dy:-1}, down:{dx:0,dy:1}, left:{dx:-1,dy:0}, right:{dx:1,dy:0} };
+const OPPOSITE = [2,3,0,1];  // wall index → opposite wall index
+
+/* ---------- Maze generation (recursive backtracker) ---------- */
+function idx(x, y){ return y * G.cols + x; }
+
+function genMaze(){
+  const n = G.cols * G.rows;
+  G.cells = new Array(n);
+  for(let i = 0; i < n; i++) G.cells[i] = { w:[true,true,true,true], v:false };
+
+  const stack = [[0,0]];
+  G.cells[idx(0,0)].v = true;
+
+  while(stack.length){
+    const [x,y] = stack[stack.length - 1];
+    const opts = [];
+    if(y > 0          && !G.cells[idx(x, y-1)].v) opts.push([x, y-1, 0]);
+    if(x < G.cols - 1 && !G.cells[idx(x+1, y)].v) opts.push([x+1, y, 1]);
+    if(y < G.rows - 1 && !G.cells[idx(x, y+1)].v) opts.push([x, y+1, 2]);
+    if(x > 0          && !G.cells[idx(x-1, y)].v) opts.push([x-1, y, 3]);
+    if(!opts.length){ stack.pop(); continue; }
+    const [nx, ny, dir] = opts[(Math.random() * opts.length) | 0];
+    G.cells[idx(x,y)].w[dir] = false;
+    G.cells[idx(nx,ny)].w[OPPOSITE[dir]] = false;
+    G.cells[idx(nx,ny)].v = true;
+    stack.push([nx, ny]);
+  }
+}
+
+function openBetween(x, y, dir){ return !G.cells[idx(x,y)].w[dir]; }
+
+/* ---------- Level setup ---------- */
+function startLevel(n){
+  G.level = n;
+  const L = LEVELS[n];
+  G.cols = L.cols; G.rows = L.rows;
+  genMaze();
+
+  // decorative floor sparkles
+  G.starsOnFloor = [];
+  const starCount = Math.floor(G.cols * G.rows * 0.06);
+  for(let i = 0; i < starCount; i++){
+    G.starsOnFloor.push({ x: Math.random(), y: Math.random(), r: 0.5 + Math.random(), ph: Math.random() * 6.28 });
+  }
+
+  // hearts on random cells (never start or goal)
+  G.hearts = [];
+  const used = new Set(["0,0", (G.cols-1) + "," + (G.rows-1)]);
+  let guard = 0;
+  while(G.hearts.length < L.hearts && guard++ < 5000){
+    const x = (Math.random() * G.cols) | 0;
+    const y = (Math.random() * G.rows) | 0;
+    const key = x + "," + y;
+    if(used.has(key)) continue;
+    used.add(key);
+    G.hearts.push({ x, y, taken:false, ph: Math.random() * 6.28 });
+  }
+
+  G.sx = 0; G.sy = 0;
+  G.px = 0; G.py = 0;
+  G.anim = null; G.held = null;
+  G.steps = 0; G.collected = 0;
+  G.visited = new Set(["0,0"]);
+  G.particles = [];
+  G.phase = "play";
+
+  $("levelPill").textContent = `🌀 ${L.name} / ${LEVELS.length}`;
+  $("heartPill").textContent = `💛 0 / ${L.hearts}`;
+  $("stepPill").textContent = "🐾 0";
+  $("glow").classList.remove("on");
+  showToast(L.toast);
+  fitCanvas();
+}
+
+function showToast(text){
+  const t = $("toast");
+  t.textContent = text;
+  t.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.remove("show"), 2200);
+}
+
+/* ---------- Audio (tiny synth, no files needed) ---------- */
+let actx = null, muted = false;
+function ensureAudio(){
+  if(!actx){
+    try{ actx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ actx = null; }
+  }
+  if(actx && actx.state === "suspended") actx.resume();
+}
+function tone(freq, dur, type, gain, delay){
+  if(!actx || muted) return;
+  const t0 = actx.currentTime + (delay || 0);
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type || "sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(gain || 0.08, t0 + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+function sfxCollect(){ tone(880, .12, "sine", .09); tone(1318, .18, "sine", .08, .07); }
+function sfxStep(){ tone(196, .05, "triangle", .022); }
+function sfxBark(who){ tone(who === "sol" ? 560 : 430, .09, "square", .04); tone(who === "sol" ? 660 : 510, .09, "square", .04, .1); }
+function sfxReunion(){
+  [523, 659, 784, 1046].forEach((f, i) => tone(f, .3, "sine", .09, i * .16));
+  tone(1318, .5, "sine", .06, .68);
+}
+
+/* ---------- Canvas setup ---------- */
+const canvas = $("maze");
+let ctx = canvas.getContext("2d");   // let: temporarily swapped for the final-screen canvas
+const wrap = $("mazeWrap");
+let cell = 30, ox = 0, oy = 0, W = 0, H = 0, dpr = 1;
+
+function fitCanvas(){
+  dpr = window.devicePixelRatio || 1;
+  const r = wrap.getBoundingClientRect();
+  W = Math.max(50, r.width); H = Math.max(50, r.height);
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  canvas.style.width = W + "px";
+  canvas.style.height = H + "px";
+  const pad = 10;
+  cell = Math.max(8, Math.min((W - pad*2) / G.cols, (H - pad*2) / G.rows));
+  ox = (W - cell * G.cols) / 2;
+  oy = (H - cell * G.rows) / 2;
+}
+window.addEventListener("resize", fitCanvas);
+
+const cx = (x) => ox + (x + 0.5) * cell;
+const cy = (y) => oy + (y + 0.5) * cell;
+
+/* ---------- Drawing helpers ---------- */
+function drawHeartShape(x, y, s, color){
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.32);
+  ctx.bezierCurveTo(x, y - s * 0.28, x - s, y - s * 0.28, x - s, y + s * 0.18);
+  ctx.bezierCurveTo(x - s, y + s * 0.62, x - s * 0.4, y + s * 0.82, x, y + s * 1.05);
+  ctx.bezierCurveTo(x + s * 0.4, y + s * 0.82, x + s, y + s * 0.62, x + s, y + s * 0.18);
+  ctx.bezierCurveTo(x + s, y - s * 0.28, x, y - s * 0.28, x, y + s * 0.32);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawPaw(x, y, s, alpha){
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = "#d4af37";
+  ctx.beginPath(); ctx.ellipse(x, y + s*0.25, s*0.42, s*0.34, 0, 0, 6.29); ctx.fill();
+  for(let i = -1; i <= 1; i++){
+    ctx.beginPath();
+    ctx.arc(x + i * s*0.42, y - s*0.3 - (i===0 ? s*0.12 : 0), s*0.16, 0, 6.29);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+/* Cute dog head. who: "sol" | "luna". happy: big smiles + closed eyes. */
+function drawDog(x, y, r, who, happy, faceRight){
+  const sol = who === "sol";
+  const headC = sol ? "#f0b35c" : "#b9a7e0";
+  const earC  = sol ? "#d99a3f" : "#9a86c9";
+  const noseC = sol ? "#7a4a1f" : "#5c4a8a";
+  ctx.save();
+  ctx.translate(x, y);
+  if(!faceRight) ctx.scale(-1, 1);
+
+  // Sun rays behind Sol
+  if(sol){
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = "#ffd23f";
+    const rays = 8;
+    for(let i = 0; i < rays; i++){
+      const a = (i / rays) * Math.PI * 2 + performance.now() / 4000;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a - 0.16) * r * 1.02, Math.sin(a - 0.16) * r * 1.02);
+      ctx.lineTo(Math.cos(a) * r * 1.38, Math.sin(a) * r * 1.38);
+      ctx.lineTo(Math.cos(a + 0.16) * r * 1.02, Math.sin(a + 0.16) * r * 1.02);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // Ears (floppy, on the sides)
+  ctx.fillStyle = earC;
+  ctx.beginPath(); ctx.ellipse(-r*0.85, -r*0.15, r*0.38, r*0.72,  0.35, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.ellipse( r*0.85, -r*0.15, r*0.38, r*0.72, -0.35, 0, 6.29); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.25)";
+  ctx.beginPath(); ctx.ellipse(-r*0.88, -r*0.05, r*0.18, r*0.4, 0.35, 0, 6.29); ctx.fill();
+
+  // Head
+  ctx.fillStyle = headC;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, 6.29); ctx.fill();
+
+  // Muzzle patch
+  ctx.fillStyle = "rgba(255,248,236,.85)";
+  ctx.beginPath(); ctx.ellipse(r*0.18, r*0.35, r*0.5, r*0.38, 0, 0, 6.29); ctx.fill();
+
+  // Eyes
+  ctx.fillStyle = "#33241a";
+  if(happy){
+    ctx.strokeStyle = "#33241a"; ctx.lineWidth = r*0.12; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(-r*0.32, -r*0.12, r*0.18, Math.PI*1.15, Math.PI*1.85); ctx.stroke();
+    ctx.beginPath(); ctx.arc( r*0.42, -r*0.12, r*0.18, Math.PI*1.15, Math.PI*1.85); ctx.stroke();
+  }else{
+    ctx.beginPath(); ctx.arc(-r*0.32, -r*0.15, r*0.13, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc( r*0.42, -r*0.15, r*0.13, 0, 6.29); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(-r*0.28, -r*0.2, r*0.045, 0, 6.29); ctx.fill();
+    ctx.beginPath(); ctx.arc( r*0.46, -r*0.2, r*0.045, 0, 6.29); ctx.fill();
+  }
+
+  // Nose
+  ctx.fillStyle = noseC;
+  ctx.beginPath(); ctx.ellipse(r*0.22, r*0.22, r*0.14, r*0.11, 0, 0, 6.29); ctx.fill();
+
+  // Mouth
+  ctx.strokeStyle = noseC; ctx.lineWidth = r*0.08; ctx.lineCap = "round";
+  if(happy){
+    ctx.beginPath(); ctx.arc(r*0.22, r*0.34, r*0.2, 0.25, Math.PI - 0.25); ctx.stroke();
+    // tongue
+    ctx.fillStyle = "#f48fb1";
+    ctx.beginPath(); ctx.ellipse(r*0.22, r*0.56, r*0.12, r*0.16, 0, 0, 6.29); ctx.fill();
+  }else{
+    ctx.beginPath(); ctx.arc(r*0.1, r*0.36, r*0.12, 0.3, Math.PI - 0.6); ctx.stroke();
+  }
+
+  // Blush
+  ctx.fillStyle = "rgba(244,143,177,.4)";
+  ctx.beginPath(); ctx.arc(-r*0.62, r*0.22, r*0.16, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc( r*0.75, r*0.22, r*0.14, 0, 6.29); ctx.fill();
+
+  // Luna: crescent moon + bow on head
+  if(!sol){
+    // crescent (gold, perched top-right of head)
+    ctx.save();
+    ctx.translate(r*0.55, -r*0.95);
+    ctx.rotate(0.5);
+    ctx.fillStyle = "#ffd23f";
+    ctx.beginPath();
+    ctx.moveTo(0, -r*0.42);
+    ctx.quadraticCurveTo(r*0.55, 0, 0, r*0.42);
+    ctx.quadraticCurveTo(r*0.18, 0, 0, -r*0.42);
+    ctx.fill();
+    ctx.restore();
+    // bow (pink, top-left)
+    ctx.save();
+    ctx.translate(-r*0.5, -r*0.92);
+    ctx.fillStyle = "#f48fb1";
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-r*0.42,-r*0.26); ctx.lineTo(-r*0.36, r*0.22); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo( r*0.42,-r*0.26); ctx.lineTo( r*0.36, r*0.22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#ec6f9c";
+    ctx.beginPath(); ctx.arc(0, 0, r*0.14, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawDogLabel(x, y, r, text, color){
+  ctx.save();
+  ctx.font = `700 ${Math.max(9, r*0.5)}px "Segoe UI", sans-serif`;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "rgba(23,16,52,.55)";
+  const w = ctx.measureText(text).width + 10;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(x - w/2, y + r*1.15, w, r*0.72, r*0.36);
+  else ctx.rect(x - w/2, y + r*1.15, w, r*0.72);
+  ctx.fill();
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y + r*1.15 + r*0.52);
+  ctx.restore();
+}
+
+/* ---------- Main render ---------- */
+function render(now){
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if(G.phase === "intro" || !G.cells.length) return;
+
+  const goalX = G.cols - 1, goalY = G.rows - 1;
+  const t = now / 1000;
+
+  // floor checker
+  for(let y = 0; y < G.rows; y++){
+    for(let x = 0; x < G.cols; x++){
+      ctx.fillStyle = (x + y) % 2 ? "#2a1f52" : "#241a4a";
+      ctx.fillRect(ox + x*cell, oy + y*cell, cell, cell);
+    }
+  }
+
+  // floor sparkles
+  for(const s of G.starsOnFloor){
+    const a = 0.25 + 0.25 * Math.sin(t * 1.7 + s.ph);
+    ctx.fillStyle = `rgba(255,248,236,${a.toFixed(3)})`;
+    ctx.beginPath();
+    ctx.arc(ox + s.x * G.cols * cell, oy + s.y * G.rows * cell, s.r, 0, 6.29);
+    ctx.fill();
+  }
+
+  // paw trail
+  for(const key of G.visited){
+    const [x, y] = key.split(",").map(Number);
+    if(x === G.sx && y === G.sy) continue;
+    drawPaw(cx(x), cy(y), cell * 0.16, 0.14);
+  }
+
+  // goal glow under Luna
+  const pulse = 0.75 + 0.25 * Math.sin(t * 2.4);
+  const gx = cx(goalX), gy = cy(goalY);
+  const grad = ctx.createRadialGradient(gx, gy, cell*0.1, gx, gy, cell*1.15*pulse);
+  grad.addColorStop(0, "rgba(185,167,224,.5)");
+  grad.addColorStop(1, "rgba(185,167,224,0)");
+  ctx.fillStyle = grad;
+  ctx.beginPath(); ctx.arc(gx, gy, cell*1.15*pulse, 0, 6.29); ctx.fill();
+
+  // walls (golden hedges)
+  ctx.strokeStyle = "#d4af37";
+  ctx.lineWidth = Math.max(2.5, cell * 0.13);
+  ctx.lineCap = "round";
+  ctx.shadowColor = "rgba(212,175,55,.55)";
+  ctx.shadowBlur = cell * 0.22;
+  ctx.beginPath();
+  for(let y = 0; y < G.rows; y++){
+    for(let x = 0; x < G.cols; x++){
+      const c = G.cells[idx(x, y)];
+      const X = ox + x*cell, Y = oy + y*cell;
+      if(c.w[0]){ ctx.moveTo(X, Y); ctx.lineTo(X + cell, Y); }
+      if(c.w[3]){ ctx.moveTo(X, Y); ctx.lineTo(X, Y + cell); }
+      if(x === G.cols - 1 && c.w[1]){ ctx.moveTo(X + cell, Y); ctx.lineTo(X + cell, Y + cell); }
+      if(y === G.rows - 1 && c.w[2]){ ctx.moveTo(X, Y + cell); ctx.lineTo(X + cell, Y + cell); }
+    }
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // hearts
+  for(const h of G.hearts){
+    if(h.taken) continue;
+    const bob = Math.sin(t * 3 + h.ph) * cell * 0.06;
+    drawHeartShape(cx(h.x), cy(h.y) - cell*0.18 + bob, cell * 0.2, "#ff6b9d");
+  }
+
+  // dog size
+  const r = cell * 0.34;
+
+  // Luna waiting at the goal (or joining the reunion)
+  let lunaX = gx, lunaY = gy + Math.sin(t * 2.2) * cell * 0.05;
+  let solX = cx(G.px), solY = cy(G.py);
+  const reunion = G.phase === "reunion";
+  if(reunion){
+    const rt = Math.min(1, (now - G.reunionT0) / 450);
+    const ease = 1 - Math.pow(1 - rt, 3);
+    const bounce = rt >= 1 ? Math.abs(Math.sin((now - G.reunionT0) / 160)) * cell * 0.1 : 0;
+    solX  = cx(G.sx) + ((gx - cell*0.26) - cx(G.sx)) * ease;
+    solY  = cy(G.sy) - bounce;
+    lunaX = gx + ((gx + cell*0.26) - gx) * ease;
+    lunaY = gy - bounce;
+  }
+  const happy = reunion;
+
+  // particles (behind dogs)
+  for(const p of G.particles){
+    const a = Math.max(0, p.life / p.maxLife);
+    if(p.kind === "heart"){
+      drawHeartShape(p.x, p.y, cell * 0.16 * (0.6 + 0.4*a), `rgba(255,107,157,${(a*0.9).toFixed(3)})`);
+    }else{
+      ctx.fillStyle = `rgba(255,240,190,${(a*0.8).toFixed(3)})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, cell*0.05, 0, 6.29); ctx.fill();
+    }
+  }
+
+  // dogs
+  drawDog(lunaX, lunaY, r, "luna", happy, false);
+  drawDog(solX, solY, r, "sol", happy, true);
+  if(!reunion){
+    drawDogLabel(solX, solY, r, "Sol", "#ffd76a");
+    drawDogLabel(lunaX, lunaY, r, "Luna", "#d4c5f9");
+  }
+}
+
+/* ---------- Game loop ---------- */
+let lastT = 0;
+function loop(now){
+  const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016);
+  lastT = now;
+
+  if(G.phase === "play"){
+    // start a move if idle
+    if(!G.anim && G.held){
+      tryMove(G.held.dx, G.held.dy);
+    }
+    // advance animation
+    if(G.anim){
+      const a = G.anim;
+      const p = Math.min(1, (now - a.t0) / a.dur);
+      const ease = p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2) / 2;
+      G.px = a.fx + (a.tx - a.fx) * ease;
+      G.py = a.fy + (a.ty - a.fy) * ease;
+      if(p >= 1){
+        G.sx = a.tx; G.sy = a.ty;
+        G.px = a.tx; G.py = a.ty;
+        G.anim = null;
+        G.visited.add(G.sx + "," + G.sy);
+        onArrive();
+      }
+    }
+    // ambient sparkles near Luna
+    if(now > G.sparkleNext){
+      G.sparkleNext = now + 500 + Math.random() * 600;
+      G.particles.push({
+        x: cx(G.cols-1) + (Math.random()-0.5)*cell,
+        y: cy(G.rows-1) + (Math.random()-0.5)*cell,
+        vx: (Math.random()-0.5)*6, vy: -12 - Math.random()*10,
+        life: 1.4, maxLife: 1.4, kind: "spark", ph: 0,
+      });
+    }
+  }
+
+  if(G.phase === "reunion"){
+    // floating hearts between the dogs
+    if(now > G.heartNext){
+      G.heartNext = now + 180;
+      G.particles.push({
+        x: cx(G.cols-1) + (Math.random()-0.5)*cell*0.8,
+        y: cy(G.rows-1) - cell*0.2,
+        vx: (Math.random()-0.5)*14, vy: -30 - Math.random()*24,
+        life: 1.8, maxLife: 1.8, kind: "heart", ph: Math.random()*6.28,
+      });
+    }
+  }
+
+  // particles update
+  for(let i = G.particles.length - 1; i >= 0; i--){
+    const p = G.particles[i];
+    p.life -= dt;
+    p.x += (p.vx + Math.sin(now/300 + p.ph) * 8) * dt;
+    p.y += p.vy * dt;
+    if(p.life <= 0) G.particles.splice(i, 1);
+  }
+
+  render(now);
+  requestAnimationFrame(loop);
+}
+
+/* ---------- Movement ---------- */
+function tryMove(dx, dy){
+  if(G.phase !== "play" || G.anim) return;
+  const dir = dx === 1 ? 1 : dx === -1 ? 3 : dy === -1 ? 0 : 2;
+  if(!openBetween(G.sx, G.sy, dir)) return;
+  G.anim = {
+    fx: G.sx, fy: G.sy,
+    tx: G.sx + dx, ty: G.sy + dy,
+    t0: performance.now(), dur: 135,
+  };
+  G.steps++;
+  $("stepPill").textContent = "🐾 " + G.steps;
+  sfxStep();
+}
+
+function onArrive(){
+  // heart pickup
+  for(const h of G.hearts){
+    if(!h.taken && h.x === G.sx && h.y === G.sy){
+      h.taken = true;
+      G.collected++;
+      $("heartPill").textContent = `💛 ${G.collected} / ${LEVELS[G.level].hearts}`;
+      sfxCollect();
+      for(let i = 0; i < 5; i++){
+        G.particles.push({
+          x: cx(h.x), y: cy(h.y),
+          vx: (Math.random()-0.5)*40, vy: -20 - Math.random()*30,
+          life: 0.9, maxLife: 0.9, kind: "heart", ph: Math.random()*6.28,
+        });
+      }
+    }
+  }
+  // reached Luna!
+  if(G.sx === G.cols - 1 && G.sy === G.rows - 1){
+    startReunion();
+  }
+}
+
+function startReunion(){
+  G.phase = "reunion";
+  G.held = null;
+  G.reunionT0 = performance.now();
+  G.heartNext = 0;
+  $("glow").classList.add("on");
+  sfxReunion();
+  sfxBark("sol"); setTimeout(() => sfxBark("luna"), 250);
+
+  const isLast = G.level === LEVELS.length - 1;
+  setTimeout(() => {
+    $("reunionTitle").textContent = isLast ? "Sol found Luna — forever!" : `Sol found Luna! (${G.level + 1}/${LEVELS.length})`;
+    $("reunionText").innerHTML = REUNION_TEXT[G.level];
+    $("nextBtn").textContent = isLast ? "The Ending 💛" : "Next Maze ➜";
+    showScreen("reunion");
+  }, 1500);
+}
+
+/* ---------- Screens ---------- */
+function showScreen(name){
+  // the reunion card floats ABOVE the game so the reunion animation stays visible
+  for(const s of ["intro","game","final"]) $(s).classList.toggle("active", s === name);
+  $("reunion").classList.toggle("active", name === "reunion");
+  if(name === "reunion") $("game").classList.add("active");
+}
+
+/* ---------- Input ---------- */
+// keyboard
+const KEYMAP = {
+  ArrowUp:"up", ArrowDown:"down", ArrowLeft:"left", ArrowRight:"right",
+  w:"up", s:"down", a:"left", d:"right",
+  W:"up", S:"down", A:"left", D:"right",
+};
+window.addEventListener("keydown", (e) => {
+  const k = KEYMAP[e.key];
+  if(!k) return;
+  e.preventDefault();
+  ensureAudio();
+  G.held = DIRS[k];
+  if(!G.anim) tryMove(G.held.dx, G.held.dy);
+});
+window.addEventListener("keyup", (e) => {
+  const k = KEYMAP[e.key];
+  if(!k) return;
+  const d = DIRS[k];
+  if(G.held === d) G.held = null;
+});
+
+// d-pad (hold to keep moving)
+for(const btn of document.querySelectorAll(".dk")){
+  const d = DIRS[btn.dataset.dir];
+  const press = (e) => {
+    e.preventDefault();
+    ensureAudio();
+    btn.classList.add("held");
+    G.held = d;
+    if(!G.anim) tryMove(d.dx, d.dy);
+  };
+  const release = () => {
+    btn.classList.remove("held");
+    if(G.held === d) G.held = null;
+  };
+  btn.addEventListener("pointerdown", press);
+  btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointercancel", release);
+  btn.addEventListener("pointerleave", release);
+}
+
+// swipe on the maze
+let swipeStart = null;
+wrap.addEventListener("pointerdown", (e) => {
+  ensureAudio();
+  swipeStart = { x: e.clientX, y: e.clientY };
+});
+wrap.addEventListener("pointerup", (e) => {
+  if(!swipeStart) return;
+  const dx = e.clientX - swipeStart.x, dy = e.clientY - swipeStart.y;
+  swipeStart = null;
+  if(Math.abs(dx) < 22 && Math.abs(dy) < 22) return;   // tap — ignore
+  if(Math.abs(dx) > Math.abs(dy)) tryMove(Math.sign(dx), 0);
+  else tryMove(0, Math.sign(dy));
+});
+wrap.addEventListener("pointercancel", () => { swipeStart = null; });
+
+/* ---------- Buttons ---------- */
+$("startBtn").addEventListener("click", () => {
+  ensureAudio();
+  G.totalHearts = 0; G.totalSteps = 0;
+  showScreen("game");
+  startLevel(0);
+});
+$("nextBtn").addEventListener("click", () => {
+  ensureAudio();
+  G.totalHearts += G.collected;
+  G.totalSteps += G.steps;
+  if(G.level === LEVELS.length - 1){
+    showFinal();
+  }else{
+    showScreen("game");
+    startLevel(G.level + 1);
+  }
+});
+$("againBtn").addEventListener("click", () => {
+  ensureAudio();
+  G.totalHearts = 0; G.totalSteps = 0;
+  showScreen("game");
+  startLevel(0);
+});
+$("muteBtn").addEventListener("click", () => {
+  ensureAudio();
+  muted = !muted;
+  $("muteBtn").textContent = muted ? "🔇" : "🔊";
+});
+
+/* ---------- Final screen (two dogs bouncing together) ---------- */
+const fCanvas = $("finalCanvas"), fCtx = fCanvas.getContext("2d");
+function showFinal(){
+  G.phase = "final";
+  $("statHearts").textContent = `💛 ${G.totalHearts} hearts`;
+  $("statSteps").textContent = `🐾 ${G.totalSteps} steps`;
+  showScreen("final");
+  const cssW = Math.min(300, (fCanvas.parentElement.clientWidth || 320) - 40);
+  fCanvas.width = cssW * 2;      // 2x for crispness; CSS shows it at 1x
+  fCanvas.height = 340;
+  fCanvas.style.height = "170px";
+  finalLoop();
+}
+const finalHearts = [];
+function finalLoop(){
+  if(G.phase !== "final") return;
+  const now = performance.now(), t = now / 1000;
+  fCtx.setTransform(1,0,0,1,0,0);
+  fCtx.clearRect(0, 0, fCanvas.width, fCanvas.height);
+  const cxm = fCanvas.width / 2, cym = fCanvas.height * 0.55;
+  const bounce = Math.abs(Math.sin(t * 3.2)) * 14;
+  const r = fCanvas.width * 0.11;
+
+  if(Math.random() < 0.12){
+    finalHearts.push({ x: cxm + (Math.random()-0.5)*fCanvas.width*0.5, y: cym, l: 1 });
+  }
+  for(let i = finalHearts.length - 1; i >= 0; i--){
+    const h = finalHearts[i];
+    h.l -= 0.012; h.y -= 2.2;
+    if(h.l <= 0){ finalHearts.splice(i,1); continue; }
+    fCtx.save();
+    fCtx.globalAlpha = h.l;
+    fCtx.fillStyle = "#ff6b9d";
+    const s = 9;
+    fCtx.translate(h.x, h.y);
+    fCtx.beginPath();
+    fCtx.moveTo(0, s*0.3);
+    fCtx.bezierCurveTo(0, -s*0.3, -s, -s*0.3, -s, s*0.2);
+    fCtx.bezierCurveTo(-s, s*0.6, -s*0.4, s*0.8, 0, s*1.05);
+    fCtx.bezierCurveTo(s*0.4, s*0.8, s, s*0.6, s, s*0.2);
+    fCtx.bezierCurveTo(s, -s*0.3, 0, -s*0.3, 0, s*0.3);
+    fCtx.fill();
+    fCtx.restore();
+  }
+
+  // drawDog targets the module-level ctx — point it at the final canvas briefly
+  const mainCtx = ctx;
+  ctx = fCtx;
+  drawDog(cxm - r*1.4, cym - bounce, r, "sol", true, true);
+  drawDog(cxm + r*1.4, cym - bounce, r, "luna", true, false);
+  ctx = mainCtx;
+
+  requestAnimationFrame(finalLoop);
+}
+
+/* ---------- Star backdrop ---------- */
+(function makeStars(){
+  const holder = $("stars");
+  for(let i = 0; i < 46; i++){
+    const s = document.createElement("div");
+    s.className = "star";
+    const size = 1 + Math.random() * 2.4;
+    s.style.width = s.style.height = size + "px";
+    s.style.left = Math.random() * 100 + "%";
+    s.style.top = Math.random() * 100 + "%";
+    s.style.animationDuration = (1.6 + Math.random() * 3) + "s";
+    s.style.animationDelay = (Math.random() * 3) + "s";
+    holder.appendChild(s);
+  }
+})();
+
+/* ---------- Boot ---------- */
+fitCanvas();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
