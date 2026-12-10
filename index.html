@@ -231,7 +231,7 @@ h1{
 <!-- ================= GAME ================= -->
 <div class="screen" id="game">
   <div id="hud">
-    <div class="pill" id="levelPill">🌀 Maze 1 / 3</div>
+    <div class="pill" id="levelPill">🌀 Maze 1 / 10</div>
     <div class="pill hearts" id="heartPill">💛 0 / 4</div>
     <div class="pill" id="stepPill">🐾 0</div>
     <button id="muteBtn" title="Sound on/off">🔊</button>
@@ -290,17 +290,31 @@ h1{
 
 const $ = (id) => document.getElementById(id);
 
-/* ---------- Level definitions ---------- */
+/* ---------- Level definitions (easy → difficult) ---------- */
 const LEVELS = [
-  { cols: 9,  rows: 9,  hearts: 4, name: "Maze 1", toast: "🌀 Maze 1 — follow your nose, Sol! ☀️" },
-  { cols: 13, rows: 11, hearts: 6, name: "Maze 2", toast: "🌀 Maze 2 — the paths grow twistier! ✨" },
-  { cols: 17, rows: 13, hearts: 8, name: "Maze 3", toast: "🌀 Maze 3 — Luna is waiting just for you! 🌙" },
+  { cols: 9,  rows: 9,  hearts: 4,  name: "Maze 1",  toast: "🌀 Maze 1 — follow your nose, Sol! ☀️" },
+  { cols: 11, rows: 9,  hearts: 5,  name: "Maze 2",  toast: "🌀 Maze 2 — a few more twists! ✨" },
+  { cols: 13, rows: 11, hearts: 6,  name: "Maze 3",  toast: "🌀 Maze 3 — the paths grow longer! 🌟" },
+  { cols: 15, rows: 13, hearts: 8,  name: "Maze 4",  toast: "🌀 Maze 4 — keep your paws on the trail! 🐾" },
+  { cols: 17, rows: 15, hearts: 9,  name: "Maze 5",  toast: "🌀 Maze 5 — halfway déjà vu, Sol! 😮" },
+  { cols: 19, rows: 15, hearts: 10, name: "Maze 6",  toast: "🌀 Maze 6 — the Dream Meadow thickens! 🌫️" },
+  { cols: 21, rows: 17, hearts: 12, name: "Maze 7",  toast: "🌀 Maze 7 — twisty, twisty, twisty! 🌀" },
+  { cols: 23, rows: 19, hearts: 13, name: "Maze 8",  toast: "🌀 Maze 8 — Luna's glow guides you! 🌙" },
+  { cols: 25, rows: 21, hearts: 15, name: "Maze 9",  toast: "🌀 Maze 9 — almost there, brave Sol! 💪" },
+  { cols: 27, rows: 23, hearts: 18, name: "Maze 10", toast: "🌀 Maze 10 — the FINAL maze! Luna is waiting! 💛" },
 ];
 
 const REUNION_TEXT = [
   "The first maze couldn't keep them apart!<br>Sol and Luna tumble together under the stars. 💛",
   "Two mazes down!<br>☀️ Sol and 🌙 Luna nuzzle happily — best friends again. 💛",
-  "One last maze… and Sol made it!<br>Luna runs into Sol's arms. The Dream Meadow glows. 💛",
+  "Three mazes conquered!<br>Luna wags her tail so hard the stars shake. 💛",
+  "The maze keeps growing — and so does Sol's courage!<br>☀️ meets 🌙 once more. 💛",
+  "Halfway through the Dream Meadow!<br>Sol and Luna spin in happy circles. 💛",
+  "Six mazes! The hedges whisper:<br><i>'These two will always find each other.'</i> 💛",
+  "Seven mazes deep — Sol didn't blink once!<br>☀️ and 🌙 bump noses. Boop! 💛",
+  "Eight mazes!<br>Luna's bow flies off with joy when she sees Sol. 🎀",
+  "Nine down, one to go — Sol can smell Luna's sparkle!<br>They pause to rest. Almost free. 💛",
+  "TEN mazes — and Sol made it!<br>Luna runs into Sol's arms. The Dream Meadow glows. 💛",
 ];
 
 /* ---------- State ---------- */
